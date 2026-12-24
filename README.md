@@ -18,6 +18,8 @@
 - **맥(애플 실리콘, macOS 14.4 이상):** DMG를 열어 앱을 `Applications`로 옮깁니다. 서명하지 않은 앱이라 다른 맥에서는
   처음 열 때 막힐 수 있습니다. 그때는 `시스템 설정 > 개인정보 보호 및 보안`에서 `그래도 열기`를 누릅니다.
 - **윈도우(64비트):** `YouTube-Downloader-0.1.0-setup.exe`를 실행합니다. 서명하지 않아 SmartScreen 경고가 나올 수 있습니다.
+- **윈도우 무설치:** `youtube-downloader-Windows-portable.zip`의 압축을 모두 풀고 `YouTube Downloader.exe`를 실행합니다.
+  옆에 있는 `_internal` 폴더가 있어야 하므로 exe만 따로 옮기지 마세요.
 
 ## 개발
 

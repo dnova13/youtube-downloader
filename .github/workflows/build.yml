@@ -45,6 +45,14 @@ jobs:
             dist/*.dmg
             dist/*-setup.exe
           if-no-files-found: error
+      # 받은 압축 파일을 풀면 바로 실행할 수 있다
+      - name: 무설치판 (윈도우)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-downloader-Windows-portable
+          path: dist/YouTube Downloader
+          if-no-files-found: error
 
       # 만든 앱으로 실제 영상을 받아 본다. 유튜브가 GitHub 서버를 막는 일이 잦아 실패해도 빌드는 통과시킨다
       - name: 실제 다운로드 (맥)
