@@ -1,0 +1,24 @@
+[project]
+name = "youtube-downloader"
+version = "0.1.0"
+description = "유튜브 영상·음성·재생목록 다운로드 앱 (맥, 윈도우)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pyside6-essentials>=6.8",
+    "yt-dlp[default]",
+    "imageio-ffmpeg>=0.6",
+    "deno>=2.3",
+    "certifi",
+    "packaging",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pyinstaller>=6.11"]
+
+[tool.uv]
+package = false
+python-preference = "only-managed"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
