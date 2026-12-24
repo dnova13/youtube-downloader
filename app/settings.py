@@ -7,7 +7,8 @@ from app.paths import data_dir
 
 MODES = ("video", "audio")
 VIDEO_QUALITIES = ("best", "1080", "720", "480")
-AUDIO_FORMATS = ("mp3", "m4a")
+# "mp3"는 192kbps다. 음질 선택이 생기기 전에 저장한 설정도 그대로 읽힌다
+AUDIO_FORMATS = ("opus", "m4a", "mp3-320", "mp3", "mp3-128", "flac")
 
 
 def default_download_dir() -> str:

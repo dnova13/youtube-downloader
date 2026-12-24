@@ -111,6 +111,15 @@ def test_playlist_goes_to_named_folder_and_skips_existing(fake, tmp_path):
     assert [p.name for p in root.iterdir()] == ["목록"]
 
 
+@pytest.mark.parametrize("choice, codec, bitrate, extension", [
+    ("mp3-320", "mp3", "320", "mp3"), ("mp3", "mp3", "192", "mp3"), ("opus", "opus", "192", "opus"),
+])
+def test_audio_quality(choice, codec, bitrate, extension):
+    options = Options(Path(), "audio", "1080", choice)
+    first = downloader.format_options(options)["postprocessors"][0]
+    assert (first["preferredcodec"], first["preferredquality"], options.extension) == (codec, bitrate, extension)
+
+
 def test_same_title_is_not_overwritten(fake, tmp_path):
     root = tmp_path / "out"
     assert run(Item(VIDEO, "하나"), root).path.name == "하나.mp4"

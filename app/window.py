@@ -160,7 +160,7 @@ class Row(QFrame):
 
     def _done(self, result):
         self.path = result.path
-        self._set("done", "이미 있어서 건너뛰었습니다" if result.skipped else f"완료 · {result.path.name}")
+        self._set("done", "같은 이름의 파일이 있어서 건너뛰었습니다" if result.skipped else f"완료 · {result.path.name}")
 
     def _set(self, state, text):
         self.state = state
@@ -337,11 +337,17 @@ class Window(QWidget):
             choices = (("최고 화질", "best"), ("1080p", "1080"), ("720p", "720"), ("480p", "480"))
             current = self.settings.quality
         else:
-            choices = (("MP3", "mp3"), ("M4A", "m4a"))
+            choices = (
+                ("MP3 320kbps", "mp3-320"), ("MP3 192kbps", "mp3"), ("MP3 128kbps", "mp3-128"),
+                ("M4A · 원본 그대로", "m4a"), ("Opus · 원본 그대로", "opus"), ("FLAC · 무손실 변환", "flac"),
+            )
             current = self.settings.audio_format
         for text, value in choices:
             self.quality.addItem(text, value)
         self.quality.setCurrentIndex(self.quality.findData(current))
+        self.quality.setToolTip("" if self.settings.mode == "video" else
+                                "유튜브 음성은 이미 압축되어 있어 FLAC이나 MP3 320kbps로 받아도 원본보다 좋아지지 않습니다.\n"
+                                "원본 그대로 받으면 음질이 떨어지지 않고 용량도 작습니다.")
 
     def _mode_changed(self, button):
         self.settings.mode = "video" if button is self.mode_buttons["video"] else "audio"

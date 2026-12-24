@@ -44,6 +44,10 @@ class Options:
     quality: str
     audio_format: str
 
+    @property
+    def extension(self) -> str:
+        return "mp4" if self.mode == "video" else self.audio_format.split("-")[0]
+
 
 @dataclass
 class Progress:
@@ -183,12 +187,13 @@ def fetch_items(link: Link, whole_playlist: bool) -> list[Item]:
 
 def format_options(options: Options) -> dict:
     if options.mode == "audio":
-        codec = options.audio_format
+        codec, _, bitrate = options.audio_format.partition("-")
         return {
             "format": "ba/b",
-            "format_sort": ["acodec:aac"] if codec == "m4a" else [],
+            # 원본이 같은 형식이면 yt-dlp가 변환하지 않고 그대로 담으므로 음질이 떨어지지 않는다
+            "format_sort": {"m4a": ["acodec:aac"], "opus": ["acodec:opus"]}.get(codec, []),
             "postprocessors": [
-                {"key": "FFmpegExtractAudio", "preferredcodec": codec, "preferredquality": "192"},
+                {"key": "FFmpegExtractAudio", "preferredcodec": codec, "preferredquality": bitrate or "192"},
                 {"key": "FFmpegMetadata"},
             ],
         }
@@ -213,7 +218,7 @@ def _size(number: float) -> str:
 def download(item: Item, options: Options, report: Callable[[Progress], None],
              cancelled: threading.Event) -> Result:
     """영상 하나를 받는다. 임시 폴더에서 완성한 뒤 옮기므로 받다 만 파일이 남지 않는다."""
-    extension = "mp4" if options.mode == "video" else options.audio_format
+    extension = options.extension
     target_dir = options.root / item.folder if item.folder else options.root
     name = item.prefix + safe_name(item.title)
     target = target_dir / f"{name}.{extension}"
