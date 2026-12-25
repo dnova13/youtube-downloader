@@ -59,7 +59,7 @@ jobs:
         if: runner.os == 'macOS'
         continue-on-error: true
         run: |
-          "dist/YouTube Downloader.app/Contents/MacOS/YouTube Downloader" --self-test "https://www.youtube.com/watch?v=aqz-KE-bpKQ" out || (cat out/result.txt; exit 1)
+          "dist/YouTube Downloader.app/Contents/MacOS/YouTube Downloader" --self-test "https://www.youtube.com/watch?v=aqz-KE-bpKQ" out || { cat out/result.txt; echo "::warning::다운로드 실패: $(tail -n 1 out/result.txt)"; exit 1; }
           cat out/result.txt
       - name: 실제 다운로드 (윈도우)
         if: runner.os == 'Windows'
@@ -68,4 +68,36 @@ jobs:
         run: |
           $p = Start-Process "dist/YouTube Downloader/YouTube Downloader.exe" -ArgumentList "--self-test https://www.youtube.com/watch?v=aqz-KE-bpKQ out" -Wait -PassThru
           Get-Content out/result.txt
-          if ($p.ExitCode -ne 0) { exit 1 }
+          if ($p.ExitCode -ne 0) {
+            Write-Output "::warning::다운로드 실패: $(Get-Content out/result.txt -Tail 1)"
+            exit 1
+          }
+
+  # v0.1.0 같은 태그를 올리면 만든 파일을 Releases에 올린다
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 태그와 앱 버전이 같은지 확인
+        run: grep -qx "VERSION = \"${TAG#v}\"" app/paths.py
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+      - name: 무설치판 압축
+        run: |
+          mv files/youtube-downloader-Windows-portable "files/YouTube Downloader"
+          cd files
+          zip -qr "YouTube-Downloader-${TAG#v}-windows-portable.zip" "YouTube Downloader"
+      - name: 릴리스 만들기
+        run: |
+          gh release create "$TAG" --verify-tag --title "YouTube Downloader ${TAG#v}" \
+            --notes-file packaging/release-notes.md \
+            files/*-windows-portable.zip files/youtube-downloader-Windows/*-setup.exe files/youtube-downloader-macOS/*.dmg
