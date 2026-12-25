@@ -9,10 +9,11 @@ from PySide6.QtWidgets import (
     QLineEdit, QMessageBox, QProgressBar, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from app import engine
+from app import engine, release
 from app.downloader import (
     DownloadCancelled, Item, Link, Options, Progress, UserError, download, fetch_items, parse_link,
 )
+from app.paths import VERSION
 from app.settings import Settings, default_download_dir
 
 PARALLEL = 3  # 더 늘리면 유튜브가 요청을 막기 쉽다
@@ -209,6 +210,7 @@ class SettingsDialog(QDialog):
         layout.addWidget(QLabel("다운로드가 갑자기 안 되면 업데이트해 보세요."))
         layout.addLayout(update)
         layout.addSpacing(14)
+        layout.addWidget(QLabel(f"앱 버전 {VERSION}" if VERSION != "0.0.0" else "앱 버전: 개발 중"))
         layout.addWidget(buttons)
 
     def value(self) -> str:
@@ -315,6 +317,10 @@ class Window(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 16)
         layout.setSpacing(12)
+        self.new_version = QPushButton()
+        self.new_version.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(release.PAGE)))
+        self.new_version.hide()
+        layout.addWidget(self.new_version)
         layout.addLayout(top)
         layout.addLayout(choices)
         layout.addWidget(self.message)
@@ -324,6 +330,14 @@ class Window(QWidget):
         self._show_folder()
         self._refresh()
         self.link.setFocus()
+        self.checking = Task(lambda report: release.newer_version())
+        self.checking.signals.done.connect(self._show_new_version)
+        self.side_pool.start(self.checking)
+
+    def _show_new_version(self, version):
+        if version:
+            self.new_version.setText(f"새 버전 {version}이 나왔습니다. 눌러서 받기")
+            self.new_version.show()
 
     # 입력
 

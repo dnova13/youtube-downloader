@@ -4,7 +4,10 @@ import sys
 from pathlib import Path
 
 APP_NAME = "YouTube Downloader"
-VERSION = "0.1.0"
+try:
+    from app._version import VERSION  # 앱을 만들 때 git 태그로 정해진다
+except ImportError:
+    VERSION = "0.0.0"  # 개발 중
 
 
 def data_dir() -> Path:

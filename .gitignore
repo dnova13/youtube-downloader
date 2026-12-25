@@ -3,4 +3,5 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 build/
+app/_version.py
 dist/

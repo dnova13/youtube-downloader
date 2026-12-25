@@ -1,15 +1,16 @@
 ; 윈도우 설치 파일 설정 (Inno Setup). 관리자 권한 없이 사용자 폴더에 설치한다
+; 버전은 ISCC.exe /DAppVersion=1.2.3 으로 받는다
 [Setup]
 AppId={{B1D7A0C4-52E3-4F0B-8A6D-94C2E71F3A58}
 AppName=YouTube Downloader
-AppVersion=0.1.0
+AppVersion={#AppVersion}
 DefaultDirName={autopf}\YouTube Downloader
 DefaultGroupName=YouTube Downloader
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=YouTube-Downloader-0.1.0-setup
+OutputBaseFilename=YouTube-Downloader-{#AppVersion}-setup
 SetupIconFile=icon.ico
 Compression=lzma2
 SolidCompression=yes
